@@ -117,7 +117,7 @@ func (st *State) TasksInInbox(opts QueryOpts) ([]*things.Task, error) {
 
 // TasksInToday returns tasks scheduled for today
 func (st *State) TasksInToday(opts QueryOpts) ([]*things.Task, error) {
-	tomorrow := startOfTomorrow(time.Now())
+	tomorrow := startOfTomorrow()
 
 	query := `SELECT uuid FROM tasks WHERE type = 0 AND schedule = 1
 		AND scheduled_date < ? AND deleted = 0`
@@ -135,6 +135,73 @@ func (st *State) TasksInToday(opts QueryOpts) ([]*things.Task, error) {
 	}
 	defer rows.Close()
 	return st.scanTaskUUIDs(rows)
+}
+
+// TasksInUpcoming returns tasks scheduled after today.
+func (st *State) TasksInUpcoming(opts QueryOpts) ([]*things.Task, error) {
+	tomorrow := startOfTomorrow()
+
+	query := `SELECT uuid FROM tasks WHERE type = 0 AND schedule = 2
+		AND scheduled_date >= ? AND deleted = 0`
+	if !opts.IncludeCompleted {
+		query += " AND status NOT IN (2, 3)"
+	}
+	if !opts.IncludeTrashed {
+		query += " AND in_trash = 0"
+	}
+	query += ` ORDER BY scheduled_date, "index"`
+
+	rows, err := st.db.Query(query, tomorrow.Unix())
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	return st.scanTaskUUIDs(rows)
+}
+
+// startOfTomorrow returns the next UTC midnight.
+func startOfTomorrow() time.Time {
+	now := time.Now()
+	return time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, time.UTC)
+}
+
+// TasksInAnytime returns incomplete unscheduled tasks.
+func (st *State) TasksInAnytime(opts QueryOpts) ([]*things.Task, error) {
+	query := `SELECT uuid FROM tasks WHERE type = 0 AND schedule = 1
+		AND scheduled_date IS NULL AND deleted = 0`
+	if !opts.IncludeCompleted {
+		query += " AND status NOT IN (2, 3)"
+	}
+	if !opts.IncludeTrashed {
+		query += " AND in_trash = 0"
+	}
+	query += ` ORDER BY "index"`
+	return st.queryTasks(query)
+}
+
+// TasksInSomeday returns deferred tasks without a scheduled date.
+func (st *State) TasksInSomeday(opts QueryOpts) ([]*things.Task, error) {
+	query := `SELECT uuid FROM tasks WHERE type = 0 AND schedule = 2
+		AND scheduled_date IS NULL AND deleted = 0`
+	if !opts.IncludeCompleted {
+		query += " AND status NOT IN (2, 3)"
+	}
+	if !opts.IncludeTrashed {
+		query += " AND in_trash = 0"
+	}
+	query += ` ORDER BY "index"`
+	return st.queryTasks(query)
+}
+
+// TasksInLogbook returns completed and canceled tasks, newest first.
+func (st *State) TasksInLogbook(opts QueryOpts) ([]*things.Task, error) {
+	query := `SELECT uuid FROM tasks WHERE type = 0 AND status IN (2, 3) AND deleted = 0`
+	if !opts.IncludeTrashed {
+		query += " AND in_trash = 0"
+	}
+
+	query += ` ORDER BY completion_date DESC, "index"`
+	return st.queryTasks(query)
 }
 
 // TasksInProject returns tasks belonging to a project
