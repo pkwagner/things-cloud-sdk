@@ -159,14 +159,33 @@ func TestStateQueries(t *testing.T) {
 
 	// Create test data directly
 	syncer.saveTask(&things.Task{UUID: "inbox-1", Title: "Inbox Task", Schedule: things.TaskScheduleInbox, Status: things.TaskStatusPending})
+	syncer.saveTask(&things.Task{UUID: "canceled-1", Title: "Canceled Task", Schedule: things.TaskScheduleInbox, Status: things.TaskStatusCanceled})
 	syncer.saveTask(&things.Task{UUID: "anytime-1", Title: "Anytime Task", Schedule: things.TaskScheduleAnytime, Status: things.TaskStatusPending})
+	syncer.saveTask(&things.Task{UUID: "someday-1", Title: "Someday Task", Schedule: things.TaskScheduleSomeday, Status: things.TaskStatusPending})
 	syncer.saveTask(&things.Task{UUID: "completed-1", Title: "Completed Task", Schedule: things.TaskScheduleAnytime, Status: things.TaskStatusCompleted})
 	syncer.saveTask(&things.Task{UUID: "trashed-1", Title: "Trashed Task", InTrash: true})
 	syncer.saveTask(&things.Task{UUID: "project-1", Title: "Test Project", Type: things.TaskTypeProject})
 
 	state := syncer.State()
 
-	t.Run("TasksInInbox excludes completed by default", func(t *testing.T) {
+	t.Run("Anytime and Someday are distinct", func(t *testing.T) {
+		anytime, err := state.TasksInAnytime(QueryOpts{})
+		if err != nil {
+			t.Fatalf("TasksInAnytime failed: %v", err)
+		}
+		if len(anytime) != 1 || anytime[0].UUID != "anytime-1" {
+			t.Fatalf("anytime tasks = %#v", anytime)
+		}
+		someday, err := state.TasksInSomeday(QueryOpts{})
+		if err != nil {
+			t.Fatalf("TasksInSomeday failed: %v", err)
+		}
+		if len(someday) != 1 || someday[0].UUID != "someday-1" {
+			t.Fatalf("someday tasks = %#v", someday)
+		}
+	})
+
+	t.Run("TasksInInbox excludes completed and canceled by default", func(t *testing.T) {
 		tasks, err := state.TasksInInbox(QueryOpts{})
 		if err != nil {
 			t.Fatalf("TasksInInbox failed: %v", err)

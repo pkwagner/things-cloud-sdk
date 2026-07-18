@@ -117,11 +117,10 @@ func (st *State) TasksInInbox(opts QueryOpts) ([]*things.Task, error) {
 
 // TasksInToday returns tasks scheduled for today
 func (st *State) TasksInToday(opts QueryOpts) ([]*things.Task, error) {
-	today := time.Now().Truncate(24 * time.Hour)
-	tomorrow := today.Add(24 * time.Hour)
+	tomorrow := startOfTomorrow(time.Now())
 
 	query := `SELECT uuid FROM tasks WHERE type = 0 AND schedule = 1
-		AND scheduled_date >= ? AND scheduled_date < ? AND deleted = 0`
+		AND scheduled_date < ? AND deleted = 0`
 	if !opts.IncludeCompleted {
 		query += " AND status != 3"
 	}
@@ -130,7 +129,7 @@ func (st *State) TasksInToday(opts QueryOpts) ([]*things.Task, error) {
 	}
 	query += ` ORDER BY today_index, "index"`
 
-	rows, err := st.db.Query(query, today.Unix(), tomorrow.Unix())
+	rows, err := st.db.Query(query, tomorrow.Unix())
 	if err != nil {
 		return nil, err
 	}
