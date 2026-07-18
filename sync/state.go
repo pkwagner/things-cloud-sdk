@@ -42,7 +42,7 @@ func (st *State) Tag(uuid string) (*things.Tag, error) {
 func (st *State) AllTasks(opts QueryOpts) ([]*things.Task, error) {
 	query := `SELECT uuid FROM tasks WHERE type = 0 AND deleted = 0`
 	if !opts.IncludeCompleted {
-		query += " AND status != 3"
+		query += " AND status NOT IN (2, 3)"
 	}
 	if !opts.IncludeTrashed {
 		query += " AND in_trash = 0"
@@ -55,7 +55,7 @@ func (st *State) AllTasks(opts QueryOpts) ([]*things.Task, error) {
 func (st *State) AllProjects(opts QueryOpts) ([]*things.Task, error) {
 	query := `SELECT uuid FROM tasks WHERE type = 1 AND deleted = 0`
 	if !opts.IncludeCompleted {
-		query += " AND status != 3"
+		query += " AND status NOT IN (2, 3)"
 	}
 	if !opts.IncludeTrashed {
 		query += " AND in_trash = 0"
@@ -106,7 +106,7 @@ func (st *State) AllTags() ([]*things.Tag, error) {
 func (st *State) TasksInInbox(opts QueryOpts) ([]*things.Task, error) {
 	query := `SELECT uuid FROM tasks WHERE type = 0 AND schedule = 0 AND deleted = 0`
 	if !opts.IncludeCompleted {
-		query += " AND status != 3"
+		query += " AND status NOT IN (2, 3)"
 	}
 	if !opts.IncludeTrashed {
 		query += " AND in_trash = 0"
@@ -122,7 +122,7 @@ func (st *State) TasksInToday(opts QueryOpts) ([]*things.Task, error) {
 	query := `SELECT uuid FROM tasks WHERE type = 0 AND schedule = 1
 		AND scheduled_date < ? AND deleted = 0`
 	if !opts.IncludeCompleted {
-		query += " AND status != 3"
+		query += " AND status NOT IN (2, 3)"
 	}
 	if !opts.IncludeTrashed {
 		query += " AND in_trash = 0"
@@ -141,7 +141,7 @@ func (st *State) TasksInToday(opts QueryOpts) ([]*things.Task, error) {
 func (st *State) TasksInProject(projectUUID string, opts QueryOpts) ([]*things.Task, error) {
 	query := `SELECT uuid FROM tasks WHERE type = 0 AND project_uuid = ? AND deleted = 0`
 	if !opts.IncludeCompleted {
-		query += " AND status != 3"
+		query += " AND status NOT IN (2, 3)"
 	}
 	if !opts.IncludeTrashed {
 		query += " AND in_trash = 0"
@@ -160,7 +160,7 @@ func (st *State) TasksInProject(projectUUID string, opts QueryOpts) ([]*things.T
 func (st *State) TasksInArea(areaUUID string, opts QueryOpts) ([]*things.Task, error) {
 	query := `SELECT uuid FROM tasks WHERE type = 0 AND area_uuid = ? AND deleted = 0`
 	if !opts.IncludeCompleted {
-		query += " AND status != 3"
+		query += " AND status NOT IN (2, 3)"
 	}
 	if !opts.IncludeTrashed {
 		query += " AND in_trash = 0"
