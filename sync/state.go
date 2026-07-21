@@ -127,7 +127,7 @@ func (st *State) TasksInToday(opts QueryOpts) ([]*things.Task, error) {
 	if !opts.IncludeTrashed {
 		query += " AND in_trash = 0"
 	}
-	query += ` ORDER BY today_index, "index"`
+	query += ` ORDER BY scheduled_date DESC, today_index, "index"`
 
 	rows, err := st.db.Query(query, tomorrow.Unix())
 	if err != nil {
