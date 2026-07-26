@@ -119,7 +119,7 @@ func (st *State) TasksInInbox(opts QueryOpts) ([]*things.Task, error) {
 func (st *State) TasksInToday(opts QueryOpts) ([]*things.Task, error) {
 	tomorrow := startOfTomorrow()
 
-	query := `SELECT uuid FROM tasks WHERE type = 0 AND schedule = 1
+	query := `SELECT uuid FROM tasks WHERE type = 0 AND schedule IN (1, 2)
 		AND scheduled_date < ? AND deleted = 0`
 	if !opts.IncludeCompleted {
 		query += " AND status NOT IN (2, 3)"
