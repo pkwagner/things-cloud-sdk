@@ -1,6 +1,6 @@
 package sync
 
-const schemaVersion = 2
+const schemaVersion = 3
 
 const schema = `
 -- Schema version tracking
@@ -109,6 +109,19 @@ CREATE INDEX IF NOT EXISTS idx_tasks_project_uuid ON tasks(project_uuid);
 CREATE INDEX IF NOT EXISTS idx_checklist_items_task_uuid ON checklist_items(task_uuid);
 `
 
+// migration3 discards every synced table so the next Sync() rebuilds the
+// database from the full server history.
+const migration3 = `
+DROP TABLE IF EXISTS sync_state;
+DROP TABLE IF EXISTS areas;
+DROP TABLE IF EXISTS tags;
+DROP TABLE IF EXISTS tasks;
+DROP TABLE IF EXISTS checklist_items;
+DROP TABLE IF EXISTS task_tags;
+DROP TABLE IF EXISTS area_tags;
+DROP TABLE IF EXISTS change_log;
+`
+
 // migration2 adds indexes for better query performance
 const migration2 = `
 CREATE INDEX IF NOT EXISTS idx_change_log_server_index ON change_log(server_index);
@@ -144,6 +157,15 @@ func (s *Syncer) migrate() error {
 	// Incremental migrations
 	if version < 2 {
 		if _, err := s.db.Exec(migration2); err != nil {
+			return err
+		}
+	}
+	if version < 3 {
+		// Drop the cached data, then recreate the empty schema.
+		if _, err := s.db.Exec(migration3); err != nil {
+			return err
+		}
+		if _, err := s.db.Exec(schema); err != nil {
 			return err
 		}
 	}

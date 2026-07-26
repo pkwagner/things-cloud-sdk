@@ -103,14 +103,11 @@ func (s *Syncer) processTaskItem(item things.Item, serverIndex int, ts time.Time
 		return detectTaskChanges(old, nil, serverIndex, ts), nil
 	}
 
-	// Unmarshal the payload
-	var payload things.TaskActionItemPayload
-	if err := json.Unmarshal(item.P, &payload); err != nil {
+	// Apply payload to build new state
+	newTask, err := applyTaskPayload(old, item.UUID, item.P)
+	if err != nil {
 		return nil, fmt.Errorf("unmarshaling task payload: %w", err)
 	}
-
-	// Apply payload to build new state
-	newTask := applyTaskPayload(old, item.UUID, payload)
 
 	// Save the new state
 	if err := s.saveTask(newTask); err != nil {
@@ -347,8 +344,29 @@ func (s *Syncer) processTombstone(item things.Item, serverIndex int, ts time.Tim
 	return nil, nil
 }
 
-// applyTaskPayload applies a task payload to an existing task state (or creates a new one).
-func applyTaskPayload(old *things.Task, uuid string, p things.TaskActionItemPayload) *things.Task {
+// presentKeys reports which JSON keys a raw payload contains. Payload fields are
+// pointers, so an explicit null ("clear this field") and an absent key ("leave it
+// alone") both decode to nil; only the raw JSON tells them apart.
+func presentKeys(raw json.RawMessage) map[string]bool {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return nil
+	}
+	keys := make(map[string]bool, len(fields))
+	for k := range fields {
+		keys[k] = true
+	}
+	return keys
+}
+
+// applyTaskPayload applies a task json to an existing task state (or creates a new one).
+func applyTaskPayload(old *things.Task, uuid string, raw json.RawMessage) (*things.Task, error) {
+	var p things.TaskActionItemPayload
+	if err := json.Unmarshal(raw, &p); err != nil {
+		return nil, err
+	}
+	keys := presentKeys(raw)
+
 	// Start with old state or create new with defaults
 	t := &things.Task{
 		UUID:     uuid,
@@ -393,18 +411,26 @@ func applyTaskPayload(old *things.Task, uuid string, p things.TaskActionItemPayl
 	if p.Title != nil {
 		t.Title = *p.Title
 	}
-	if p.ScheduledDate != nil {
-		t.ScheduledDate = p.ScheduledDate.Time()
-	}
-	if p.TaskIR != nil {
-		// TaskIR (tir) is an alternative scheduled date field
+	// TaskIR (tir) is an alternative scheduled date field and wins when both carry
+	// a value. If the payload mentions either key but leaves both null, the task
+	// lost its schedule and the stored date has to go with it.
+	switch {
+	case p.TaskIR != nil:
 		t.ScheduledDate = p.TaskIR.Time()
+	case p.ScheduledDate != nil:
+		t.ScheduledDate = p.ScheduledDate.Time()
+	case keys["tir"] || keys["sr"]:
+		t.ScheduledDate = nil
 	}
 	if p.CompletionDate != nil {
 		t.CompletionDate = p.CompletionDate.Time()
+	} else if keys["sp"] {
+		t.CompletionDate = nil
 	}
 	if p.DeadlineDate != nil {
 		t.DeadlineDate = p.DeadlineDate.Time()
+	} else if keys["dd"] {
+		t.DeadlineDate = nil
 	}
 	if p.Index != nil {
 		t.Index = *p.Index
@@ -451,7 +477,7 @@ func applyTaskPayload(old *things.Task, uuid string, p things.TaskActionItemPayl
 		t.Note = parseNotePayload(t.Note, p.Note)
 	}
 
-	return t
+	return t, nil
 }
 
 // parseNotePayload parses the note field from a task payload.
