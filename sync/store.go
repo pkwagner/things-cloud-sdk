@@ -2,10 +2,188 @@ package sync
 
 import (
 	"database/sql"
+	"fmt"
+	"hash/crc32"
 	"time"
 
 	things "github.com/arthursoares/things-cloud-sdk"
 )
+
+type taskMutation struct {
+	things.Item
+	P map[string]any `json:"p"`
+}
+
+// TaskScheduling contains the complete scheduling state for a task update.
+type TaskScheduling struct {
+	Schedule things.TaskSchedule
+	Date     *time.Time
+}
+
+// TaskUpdate contains sparse editable task fields.
+type TaskUpdate struct {
+	Title       *string
+	Note        *string
+	Scheduling  *TaskScheduling
+	DeadlineSet bool
+	Deadline    *time.Time
+}
+
+type fullTextNote struct {
+	TypeTag  string `json:"_t"`
+	Checksum int64  `json:"ch"`
+	Value    string `json:"v"`
+	Type     int    `json:"t"`
+}
+
+// UUID returns the UUID of the modified task.
+func (m taskMutation) UUID() string { return m.Item.UUID }
+
+// dateOnlyUTC reduces a timestamp to its calendar day at midnight UTC, the form
+// Things uses for every scheduled date and deadline. Callers should already pass
+// a UTC-based day; normalizing here keeps a stray time of day from being written
+// to the server, where it would make the date ambiguous and read as a different
+// day than intended.
+func dateOnlyUTC(t time.Time) time.Time {
+	u := t.UTC()
+	return time.Date(u.Year(), u.Month(), u.Day(), 0, 0, 0, 0, time.UTC)
+}
+
+// UpdateTask writes sparse editable fields and updates local state.
+func (s *Syncer) UpdateTask(uuid string, update TaskUpdate) error {
+	now := time.Now().UTC()
+	payload := map[string]any{"md": things.Time(now)}
+	if update.Title != nil {
+		payload["tt"] = *update.Title
+	}
+	if update.Note != nil {
+		payload["nt"] = fullTextNote{
+			TypeTag:  "tx",
+			Checksum: int64(crc32.ChecksumIEEE([]byte(*update.Note))),
+			Value:    *update.Note,
+			Type:     things.NoteTypeFullText,
+		}
+	}
+	var scheduledDate, deadlineDate *time.Time
+	if update.Scheduling != nil {
+		payload["st"] = update.Scheduling.Schedule
+		payload["sr"] = nil
+		payload["tir"] = nil
+		if update.Scheduling.Date != nil {
+			day := dateOnlyUTC(*update.Scheduling.Date)
+			scheduledDate = &day
+			date := things.Time(day)
+			payload["sr"] = date
+			payload["tir"] = date
+		}
+	}
+	if update.DeadlineSet {
+		payload["dd"] = nil
+		if update.Deadline != nil {
+			day := dateOnlyUTC(*update.Deadline)
+			deadlineDate = &day
+			payload["dd"] = things.Time(day)
+		}
+	}
+	if len(payload) == 1 {
+		return nil
+	}
+
+	task, err := s.writeTaskMutation(uuid, payload)
+	if err != nil {
+		return err
+	}
+	task.ModificationDate = &now
+	if update.Title != nil {
+		task.Title = *update.Title
+	}
+	if update.Note != nil {
+		task.Note = *update.Note
+	}
+	if update.Scheduling != nil {
+		task.Schedule = update.Scheduling.Schedule
+		task.ScheduledDate = scheduledDate // normalized above, matching what was sent
+	}
+	if update.DeadlineSet {
+		task.DeadlineDate = deadlineDate
+	}
+	return s.saveTask(task)
+}
+
+// SetTaskStatus writes a status change and updates local state.
+func (s *Syncer) SetTaskStatus(uuid string, status things.TaskStatus) error {
+	switch status {
+	case things.TaskStatusPending, things.TaskStatusCompleted, things.TaskStatusCanceled:
+	default:
+		return fmt.Errorf("unsupported task status %d", status)
+	}
+
+	now := time.Now().UTC()
+	payload := map[string]any{
+		"ss": status,
+		"md": things.Time(now),
+		"sp": nil,
+	}
+	if status != things.TaskStatusPending {
+		payload["sp"] = things.Time(now)
+	}
+	task, err := s.writeTaskMutation(uuid, payload)
+	if err != nil {
+		return err
+	}
+
+	task.Status = status
+	task.ModificationDate = &now
+	if status == things.TaskStatusPending {
+		task.CompletionDate = nil
+	} else {
+		task.CompletionDate = &now
+	}
+	return s.saveTask(task)
+}
+
+// TrashTask moves a task to trash and updates local state.
+func (s *Syncer) TrashTask(uuid string) error {
+	now := time.Now().UTC()
+	task, err := s.writeTaskMutation(uuid, map[string]any{
+		"md": things.Time(now),
+		"tr": true,
+	})
+	if err != nil {
+		return err
+	}
+
+	task.InTrash = true
+	task.ModificationDate = &now
+	return s.saveTask(task)
+}
+
+// writeTaskMutation writes a sparse task payload and returns its local state.
+func (s *Syncer) writeTaskMutation(uuid string, payload map[string]any) (*things.Task, error) {
+	if s.history == nil {
+		if _, err := s.Sync(); err != nil {
+			return nil, err
+		}
+	}
+
+	task, err := s.getTask(uuid)
+	if err != nil {
+		return nil, err
+	}
+	if task == nil {
+		return nil, fmt.Errorf("task %q not found", uuid)
+	}
+
+	err = s.history.Write(taskMutation{
+		Item: things.Item{
+			UUID:   uuid,
+			Kind:   things.ItemKindTask,
+			Action: things.ItemActionModified,
+		},
+		P: payload,
+	})
+	return task, err
+}
 
 // getTask retrieves a task by UUID from the database.
 // Returns nil, nil if the task is not found.
