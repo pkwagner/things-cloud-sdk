@@ -122,6 +122,7 @@ func (s *Syncer) Sync() ([]Change, error) {
 	if err != nil {
 		return nil, err
 	}
+	s.history.LatestServerIndex = serverIndex
 
 	// If our cursor is already at or beyond the server's index, nothing to fetch
 	if startIndex >= serverIndex {
@@ -165,7 +166,7 @@ func (s *Syncer) Sync() ([]Change, error) {
 
 		// Use server's current-item-index as next start position
 		// (not len(items) - items get expanded from nested structure)
-		startIndex = s.history.LatestServerIndex
+		startIndex = s.history.LoadedServerIndex
 		hasMore = more
 	}
 
