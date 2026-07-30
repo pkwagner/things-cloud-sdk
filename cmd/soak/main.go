@@ -27,9 +27,9 @@ import (
 	"strings"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
-	"github.com/arthursoares/things-cloud-sdk/sync"
 	"github.com/google/uuid"
+	things "github.com/pkwagner/things-cloud-sdk"
+	"github.com/pkwagner/things-cloud-sdk/sync"
 )
 
 type stats struct {

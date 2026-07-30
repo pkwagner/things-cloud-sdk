@@ -4,7 +4,7 @@ import (
 	"hash/crc32"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // CreateTask creates a task on Things Cloud and in local state. Its payload

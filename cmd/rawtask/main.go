@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	thingscloud "github.com/arthursoares/things-cloud-sdk"
+	thingscloud "github.com/pkwagner/things-cloud-sdk"
 )
 
 func main() {

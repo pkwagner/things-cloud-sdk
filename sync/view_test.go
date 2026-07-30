@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // TestViewMembershipByScheduleAndDate pins the Today/Anytime/Upcoming/Someday

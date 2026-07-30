@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
-	"github.com/arthursoares/things-cloud-sdk/state/memory"
+	things "github.com/pkwagner/things-cloud-sdk"
+	"github.com/pkwagner/things-cloud-sdk/state/memory"
 )
 
 func oldReplayCache() []byte {

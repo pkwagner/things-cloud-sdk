@@ -7,7 +7,7 @@ import (
 	"hash/crc32"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 type taskMutation struct {

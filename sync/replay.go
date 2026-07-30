@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // Replay semantics evolve independently of the physical schema. Opening an

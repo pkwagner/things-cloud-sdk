@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // TestCreateTaskWritesFullPayload verifies the outbound create and local cache.

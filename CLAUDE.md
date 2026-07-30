@@ -19,7 +19,7 @@ go generate                # Regenerate stringer methods (itemaction_string.go)
 
 ## Architecture
 
-All source code lives at the package root (`package thingscloud`, module `github.com/arthursoares/things-cloud-sdk`), with three sub-packages:
+All source code lives at the package root (`package thingscloud`, module `github.com/pkwagner/things-cloud-sdk`), with three sub-packages:
 - `state/memory` — In-memory state aggregation (for testing/simple use)
 - `sync` — Persistent SQLite-backed sync engine with semantic change detection
 - `syncutil` — Shared utilities for sync-based CLI tools

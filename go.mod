@@ -1,4 +1,4 @@
-module github.com/arthursoares/things-cloud-sdk
+module github.com/pkwagner/things-cloud-sdk
 
 go 1.25.0
 

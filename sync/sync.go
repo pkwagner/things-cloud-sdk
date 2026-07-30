@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 	_ "modernc.org/sqlite"
 )
 

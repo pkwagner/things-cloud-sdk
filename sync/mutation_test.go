@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // TestTaskMutationsWriteAndUpdateLocalState verifies the mutation API.

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/arthursoares/things-cloud-sdk/sync"
+	"github.com/pkwagner/things-cloud-sdk/sync"
 	_ "modernc.org/sqlite"
 )
 

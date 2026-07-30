@@ -3,7 +3,7 @@ package memory
 import (
 	"testing"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // Tasks inside an area-less project have no area — directly or inherited —

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
-	"github.com/arthursoares/things-cloud-sdk/sync"
+	things "github.com/pkwagner/things-cloud-sdk"
+	"github.com/pkwagner/things-cloud-sdk/sync"
 )
 
 // FilterChanges returns changes matching the exact change type.

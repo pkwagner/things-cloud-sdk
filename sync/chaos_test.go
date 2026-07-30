@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // outerItem is one entry in the synthetic history's outer array.

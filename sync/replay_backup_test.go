@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 func replayBackupFiles(t *testing.T, path string) []string {

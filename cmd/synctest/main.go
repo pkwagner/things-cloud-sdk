@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	things "github.com/arthursoares/things-cloud-sdk"
-	"github.com/arthursoares/things-cloud-sdk/sync"
-	"github.com/arthursoares/things-cloud-sdk/syncutil"
+	things "github.com/pkwagner/things-cloud-sdk"
+	"github.com/pkwagner/things-cloud-sdk/sync"
+	"github.com/pkwagner/things-cloud-sdk/syncutil"
 )
 
 func main() {

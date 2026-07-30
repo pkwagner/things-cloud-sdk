@@ -3,7 +3,7 @@ package sync
 import (
 	"testing"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // The mustSave* helpers exist so fixture setup can stay a flat list of

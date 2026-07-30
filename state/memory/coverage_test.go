@@ -3,7 +3,7 @@ package memory
 import (
 	"testing"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // buildState returns a State populated with a small hierarchy used across the

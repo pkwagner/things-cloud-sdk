@@ -5,8 +5,8 @@ import (
 	"log"
 	"os"
 
-	things "github.com/arthursoares/things-cloud-sdk"
-	"github.com/arthursoares/things-cloud-sdk/sync"
+	things "github.com/pkwagner/things-cloud-sdk"
+	"github.com/pkwagner/things-cloud-sdk/sync"
 )
 
 func Example() {

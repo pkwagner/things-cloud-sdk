@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	thingscloud "github.com/arthursoares/things-cloud-sdk"
-	memory "github.com/arthursoares/things-cloud-sdk/state/memory"
+	thingscloud "github.com/pkwagner/things-cloud-sdk"
+	memory "github.com/pkwagner/things-cloud-sdk/state/memory"
 )
 
 // ---------------------------------------------------------------------------

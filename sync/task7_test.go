@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 func TestTask7ReadAndNulls(t *testing.T) {

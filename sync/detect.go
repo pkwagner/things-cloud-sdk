@@ -3,7 +3,7 @@ package sync
 import (
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // detectTaskChanges compares old and new task state and returns semantic changes

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // TestSync_CursorSurvivesMidSyncFailure: each successfully committed batch

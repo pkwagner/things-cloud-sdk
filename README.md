@@ -5,14 +5,14 @@ be used to synchronize data between devices.
 This is a golang SDK to interact with that API, opening the API so that you
 can enhance your Things experience on iOS and Mac.
 
-[![Go](https://github.com/arthursoares/things-cloud-sdk/actions/workflows/go.yml/badge.svg)](https://github.com/arthursoares/things-cloud-sdk/actions/workflows/go.yml)
+[![Go](https://github.com/pkwagner/things-cloud-sdk/actions/workflows/go.yml/badge.svg)](https://github.com/pkwagner/things-cloud-sdk/actions/workflows/go.yml)
 
 ## Getting Started
 
 ### Installation
 
 ```bash
-go get github.com/arthursoares/things-cloud-sdk
+go get github.com/pkwagner/things-cloud-sdk
 ```
 
 ### Quick Start
@@ -34,7 +34,7 @@ import (
     "os"
     "time"
 
-    things "github.com/arthursoares/things-cloud-sdk"
+    things "github.com/pkwagner/things-cloud-sdk"
 )
 
 func main() {
@@ -100,7 +100,7 @@ Install and use the command-line tool:
 
 ```bash
 # Install
-go install github.com/arthursoares/things-cloud-sdk/cmd/things-cli@latest
+go install github.com/pkwagner/things-cloud-sdk/cmd/things-cli@latest
 
 # Create a task
 things-cli create "Buy groceries" --when today
@@ -219,7 +219,7 @@ import (
     "fmt"
     "os"
 
-    things "github.com/arthursoares/things-cloud-sdk"
+    things "github.com/pkwagner/things-cloud-sdk"
 )
 
 func main() {
@@ -274,8 +274,8 @@ package main
 import (
     "fmt"
     "os"
-    things "github.com/arthursoares/things-cloud-sdk"
-    "github.com/arthursoares/things-cloud-sdk/sync"
+    things "github.com/pkwagner/things-cloud-sdk"
+    "github.com/pkwagner/things-cloud-sdk/sync"
 )
 
 func main() {

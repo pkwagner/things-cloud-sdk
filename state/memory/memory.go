@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"sort"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // itemKindArea2 is things.ItemKindArea. Read paths reference it through this

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	things "github.com/arthursoares/things-cloud-sdk"
+	things "github.com/pkwagner/things-cloud-sdk"
 )
 
 // Note: database/sql types are used via the dbExecutor interface defined in sync.go
