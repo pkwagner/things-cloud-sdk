@@ -128,6 +128,7 @@ func (s *Syncer) Sync() ([]Change, error) {
 	if err != nil {
 		return nil, err
 	}
+	s.history.LatestServerIndex = serverIndex
 	if generation < things.TaskReplayVersion {
 		return s.recoverTaskReplay(storedHistoryID, startIndex, generation, serverIndex)
 	}
